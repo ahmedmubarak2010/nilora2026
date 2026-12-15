@@ -1,6 +1,8 @@
 (()=>{
-const path=location.pathname.split('/').pop()||'overview.html';
-const active=['community-profile.html','community-post.html'].includes(path)?'community.html':path;
+const rawPath=location.pathname.split('/').filter(Boolean).pop()||'overview';
+const route=rawPath.toLowerCase().replace(/\\.html$/,'');
+const routeAliases={'chat':'ai-assistant','ai':'ai-assistant','community-profile':'community','community-post':'community'};
+const active=(routeAliases[route]||route)+'.html';
 const hash=location.hash;
 const isActive=href=>{const parts=href.split('#'),page=parts[0],anchor=parts[1]||'';if(page!==active)return false;if(anchor)return hash==='#'+anchor;if(page==='farmer-dashboard.html')return hash!=='#fields';if(page==='overview.html')return hash!=='#weather';return true;};
 const links=[
