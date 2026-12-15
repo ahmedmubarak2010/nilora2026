@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#2f3d28">
+<title>NILORA Admin | Analytics</title>
+<link rel="icon" href="Assets/logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://code.iconify.design/iconify-icon/3.0.4/iconify-icon.min.js"></script>
+<style>
+:root{--olive:#2f3d28;--green:#556d4a;--sage:#a4ac86;--sand:#d8c9a9;--cream:#f8f6ef;--ink:#20251d;--muted:#687064;--line:#e4e3d9;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,Arial,sans-serif}button,input{font:inherit}button{cursor:pointer}
+.shell{min-height:100vh;display:grid;grid-template-columns:245px 1fr}.side{background:var(--olive);color:#fff;padding:25px 18px;display:flex;flex-direction:column}.brand{display:flex;align-items:center;gap:11px;padding:5px 8px 25px;border-bottom:1px solid #ffffff24}.brand img{width:48px;height:44px;object-fit:contain}.brand b{display:block;font:800 20px Montserrat;letter-spacing:.04em}.brand small{display:block;color:var(--sand);font-size:9px;letter-spacing:.12em;margin-top:4px}.side-note{margin-top:25px;padding:14px;border:1px solid #ffffff24;background:#ffffff0c;border-radius:12px;color:#dce5d3;font-size:11px;line-height:1.7}.side-foot{margin-top:auto;color:#c8d5b5a8;font-size:10px;line-height:1.7;padding:15px 8px 0}
+main{padding:28px clamp(18px,4vw,48px);max-width:1500px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:24px}.eyebrow{font-size:10px;color:#94734e;font-weight:800;letter-spacing:.15em;text-transform:uppercase}.top h1{font:800 27px Montserrat;color:var(--olive);margin:7px 0}.sub{font-size:12px;color:var(--muted);line-height:1.6}.top-actions{display:flex;gap:9px;align-items:center}.select,.btn{border:1px solid var(--line);background:#fff;color:var(--olive);border-radius:9px;padding:10px 13px;font-size:11px;font-weight:700}.btn.primary{background:var(--olive);border-color:var(--olive);color:#fff}.btn:hover{filter:brightness(1.08)}.btn:disabled{opacity:.55;cursor:wait}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:20px 0}.metric,.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px;min-width:0}.metric-head{display:flex;justify-content:space-between;align-items:center}.metric-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:#edf1e7;color:var(--green);font-size:19px}.metric small{display:block;color:var(--muted);font-size:10px;margin-top:13px}.metric strong{display:block;font:800 27px Montserrat;color:var(--olive);margin-top:5px}.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,.8fr);gap:14px}.panel h2{font:700 14px Montserrat;color:var(--olive);margin:0}.panel-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:16px}.hint{font-size:10px;color:var(--muted)}.bars{height:210px;display:flex;align-items:end;gap:7px;padding:8px 0 22px;border-bottom:1px solid var(--line)}.bar-col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:6px}.bar{width:100%;max-width:34px;min-height:2px;background:linear-gradient(180deg,#a4ac86,#556d4a);border-radius:6px 6px 2px 2px}.bar-label{font-size:8px;color:var(--muted);white-space:nowrap}.legend{display:flex;gap:15px;margin-top:12px;color:var(--muted);font-size:9px}.legend span{display:flex;align-items:center;gap:6px}.legend i{width:8px;height:8px;background:var(--green);border-radius:2px}.legend i.click{background:var(--sand)}.list{display:grid;gap:12px}.list-row{display:flex;justify-content:space-between;gap:12px;font-size:11px;align-items:center}.list-row span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.list-row b{color:var(--olive);font-variant-numeric:tabular-nums}.progress{height:5px;background:#f0f1e9;border-radius:8px;overflow:hidden;margin-top:6px}.progress i{display:block;height:100%;background:var(--green);border-radius:8px}.stack{display:grid;gap:14px}.table-panel{margin-top:14px}.table{width:100%;border-collapse:collapse;font-size:11px}.table th,.table td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line)}.table th{color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.08em}.empty{padding:25px;text-align:center;color:var(--muted);font-size:11px}.status{margin:14px 0;padding:11px 13px;border-radius:9px;background:#f3f1e8;color:#75694e;font-size:11px;line-height:1.6}.status.error{background:#fff0ee;color:#9a3d34}.status.success{background:#edf4e9;color:#3e6334}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}.login{width:min(420px,100%);background:#fff;border:1px solid var(--line);border-radius:18px;padding:30px;box-shadow:0 20px 60px #2f3d2810}.login-brand{display:flex;align-items:center;gap:10px;margin-bottom:25px}.login-brand img{width:48px;height:45px;object-fit:contain}.login-brand b{font:800 19px Montserrat;color:var(--olive)}.login h1{font:800 23px Montserrat;color:var(--olive);margin:0 0 7px}.field{display:grid;gap:7px;margin:15px 0}.field label{font-size:10px;font-weight:700;color:var(--muted)}.field input{width:100%;border:1px solid var(--line);border-radius:9px;padding:12px;font-size:12px;outline:none}.field input:focus{border-color:var(--green);box-shadow:0 0 0 3px #556d4a18}.login .btn{width:100%;padding:13px;margin-top:5px}.hidden{display:none!important}
+@media(max-width:1000px){.shell{grid-template-columns:1fr}.side{display:none}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}}
+@media(max-width:560px){main{padding:20px 13px}.top{align-items:flex-start;flex-direction:column}.top h1{font-size:23px}.top-actions{width:100%}.top-actions>*{flex:1}.metrics{gap:8px}.metric{padding:13px}.metric strong{font-size:23px}.panel{padding:14px}.bars{gap:4px}.bar-label{font-size:7px}}
+</style>
+</head>
+<body>
+<section class="login-wrap" id="loginView">
+  <form class="login" id="loginForm">
+    <div class="login-brand"><img src="Assets/logo.png" alt="NILORA"><b>NILORA ADMIN</b></div>
+    <div class="eyebrow">Restricted workspace</div><h1>Admin sign in</h1>
+    <p class="sub">Use your NILORA account. Only approved administrators can access analytics.</p>
+    <div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" required></div>
+    <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+    <button class="btn primary" id="loginBtn" type="submit">Sign in securely</button>
+    <div id="loginMessage" class="status hidden" role="status"></div>
+  </form>
+</section>
+<div class="shell hidden" id="appView">
+  <aside class="side"><a class="brand" href="index.html"><img src="Assets/logo.png" alt=""><span><b>NILORA</b><small>ADMINISTRATION</small></span></a><div class="side-note"><b>Analytics workspace</b><br>Private site activity overview. Visitor IDs are anonymous random identifiers; no IP addresses are stored.</div><div class="side-foot">NILORA · Smart agriculture<br>Authorized access only</div></aside>
+  <main>
+    <header class="top"><div><div class="eyebrow">Platform overview</div><h1>Analytics dashboard</h1><div class="sub" id="welcome">Live activity from the NILORA website</div></div><div class="top-actions"><select class="select" id="range"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select><button class="btn" id="refreshBtn">Refresh</button><button class="btn" id="logoutBtn">Sign out</button></div></header>
+    <div id="appMessage" class="status hidden" role="status"></div>
+    <section class="metrics">
+      <article class="metric"><div class="metric-head"><span class="hint">Page views</span><span class="metric-icon"><iconify-icon icon="solar:eye-linear"></iconify-icon></span></div><small>Pages opened</small><strong id="views">—</strong></article>
+      <article class="metric"><div class="metric-head"><span class="hint">Button clicks</span><span class="metric-icon"><iconify-icon icon="solar:cursor-square-linear"></iconify-icon></span></div><small>Tracked links and buttons</small><strong id="clicks">—</strong></article>
+      <article class="metric"><div class="metric-head"><span class="hint">Unique visitors</span><span class="metric-icon"><iconify-icon icon="solar:users-group-rounded-linear"></iconify-icon></span></div><small>Approximate anonymous visitors</small><strong id="visitors">—</strong></article>
+      <article class="metric"><div class="metric-head"><span class="hint">Registered profiles</span><span class="metric-icon"><iconify-icon icon="solar:user-check-linear"></iconify-icon></span></div><small>Accounts with a profile</small><strong id="users">—</strong></article>
+    </section>
+    <section class="grid">
+      <article class="panel"><div class="panel-head"><div><h2>Activity over time</h2><div class="hint">Daily page views and clicks</div></div><span class="hint" id="periodLabel">30 days</span></div><div class="bars" id="dailyChart"><div class="empty">Loading analytics…</div></div><div class="legend"><span><i></i> Page views</span><span><i class="click"></i> Clicks</span></div></article>
+      <div class="stack">
+        <article class="panel"><div class="panel-head"><h2>Top pages</h2><span class="hint">Most visited</span></div><div class="list" id="topPages"><div class="empty">Loading…</div></div></article>
+        <article class="panel"><div class="panel-head"><h2>Most clicked</h2><span class="hint">Buttons and links</span></div><div class="list" id="topClicks"><div class="empty">Loading…</div></div></article>
+      </div>
+    </section>
+    <article class="panel table-panel"><div class="panel-head"><div><h2>Platform snapshot</h2><div class="hint">Current NILORA database totals</div></div></div><div class="list-row"><span>Registered profiles</span><b id="users2">—</b></div><div class="progress"><i id="usersBar" style="width:0%"></i></div><div class="list-row" style="margin-top:16px"><span>Farm records</span><b id="farms">—</b></div></article>
+    <p class="hint" style="margin:18px 2px">Analytics start collecting after this update is deployed. Earlier visits and clicks cannot be reconstructed. Unique visitors are approximate and depend on browser storage.</p>
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="assets/js/supabase.js"></script>
+<script>
+(()=> {
+ const $=id=>document.getElementById(id), loginView=$("loginView"), appView=$("appView");
+ const show=(el,msg,type="")=>{el.textContent=msg;el.className="status "+type};
+ const hide=el=>el.classList.add("hidden");
+ const fmt=n=>Number(n||0).toLocaleString("en-US");
+ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ async function requireAdmin(user){
+   const {data,error}=await db.from("profiles").select("full_name,platform_role").eq("id",user.id).maybeSingle();
+   if(error) throw error;
+   if(!data||!["owner","admin"].includes(data.platform_role)) throw new Error("This account is not authorized for the admin dashboard.");
+   $("welcome").textContent="Signed in as "+(data.full_name||user.email)+" · "+data.platform_role;
+   loginView.classList.add("hidden");appView.classList.remove("hidden");
+   await loadAnalytics();
+ }
+ async function checkSession(){
+   const {data:{session}}=await db.auth.getSession();
+   if(session?.user){try{await requireAdmin(session.user)}catch(e){show($("loginMessage"),e.message,"error")}}
+ }
+ async function loadAnalytics(){
+   const days=Number($("range").value||30);$("periodLabel").textContent=days+" days";
+   $("refreshBtn").disabled=true;
+   try{
+     const {data,error}=await db.rpc("get_site_analytics",{p_days:days});
+     if(error) throw error;
+     const d=data||{};
+     $("views").textContent=fmt(d.page_views);$("clicks").textContent=fmt(d.clicks);$("visitors").textContent=fmt(d.unique_visitors);$("users").textContent=fmt(d.users);$("users2").textContent=fmt(d.users);$("farms").textContent=fmt(d.farms);
+     $("usersBar").style.width=Math.min(100,Number(d.users||0)*5)+"%";
+     renderDaily(d.daily||[]);renderList("topPages",d.top_pages||[],"page","views");renderList("topClicks",d.top_clicks||[],"label","clicks");
+     show($("appMessage"),"Analytics updated successfully.","success");setTimeout(()=>hide($("appMessage")),2200);
+   }catch(e){show($("appMessage"),e.message||"Could not load analytics.","error")}
+   finally{$("refreshBtn").disabled=false}
+ }
+ function renderDaily(rows){
+   const host=$("dailyChart");if(!rows.length){host.innerHTML='<div class="empty">No activity yet. Events will appear after deployment.</div>';return}
+   const max=Math.max(1,...rows.map(x=>Math.max(Number(x.views||0),Number(x.clicks||0))));
+   host.innerHTML=rows.map((x,i)=>{const showLabel=rows.length<=14||i%Math.ceil(rows.length/10)===0;const h=Math.max(2,Number(x.views||0)/max*100);return '<div class="bar-col" title="'+esc(x.date)+': '+fmt(x.views)+' views, '+fmt(x.clicks)+' clicks"><div class="bar" style="height:'+h+'%"></div><span class="bar-label">'+(showLabel?esc(String(x.date||"").slice(5)):"")+'</span></div>'}).join("");
+ }
+ function renderList(id,rows,labelKey,valueKey){
+   const host=$(id);if(!rows.length){host.innerHTML='<div class="empty">No data yet.</div>';return}
+   const max=Math.max(1,...rows.map(x=>Number(x[valueKey]||0)));
+   host.innerHTML=rows.map(x=>'<div><div class="list-row"><span title="'+esc(x[labelKey])+'">'+esc(x[labelKey])+'</span><b>'+fmt(x[valueKey])+'</b></div><div class="progress"><i style="width:'+Math.max(2,Number(x[valueKey]||0)/max*100)+'%"></i></div></div>').join("");
+ }
+ $("loginForm").addEventListener("submit",async e=>{
+   e.preventDefault();$("loginBtn").disabled=true;hide($("loginMessage"));
+   try{const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await requireAdmin(data.user)}
+   catch(err){show($("loginMessage"),err.message||"Sign in failed.","error")}
+   finally{$("loginBtn").disabled=false}
+ });
+ $("logoutBtn").onclick=async()=>{await db.auth.signOut();appView.classList.add("hidden");loginView.classList.remove("hidden")};
+ $("refreshBtn").onclick=loadAnalytics;$("range").onchange=loadAnalytics;
+ checkSession().catch(e=>show($("loginMessage"),e.message,"error"));
+})();
+</script>
+</body></html>
