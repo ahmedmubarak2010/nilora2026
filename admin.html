@@ -20,21 +20,30 @@ main{padding:28px clamp(18px,4vw,48px);max-width:1500px;width:100%;margin:auto}.
 </head>
 <body>
 <section class="login-wrap" id="loginView">
-  <form class="login" id="loginForm">
+  <div class="login" id="loginForm">
     <div class="login-brand"><img src="Assets/logo.png" alt="NILORA"><b>NILORA ADMIN</b></div>
     <div class="eyebrow">Restricted workspace</div><h1>Admin sign in</h1>
-    <p class="sub">Use your NILORA account. Only approved administrators can access analytics.</p>
-    <div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" required></div>
-    <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
-    <button class="btn primary" id="loginBtn" type="submit">Sign in securely</button>
+    <p class="sub">Continue with the same Google account you use on NILORA. Only approved administrators can open this dashboard.</p>
+    <button class="btn primary" id="googleLoginBtn" type="button">🌐 Continue with Google</button>
     <div id="loginMessage" class="status hidden" role="status"></div>
-  </form>
+  </div>
+</section>
+<section class="login-wrap hidden" id="accessView">
+  <div class="login">
+    <div class="login-brand"><img src="Assets/logo.png" alt="NILORA"><b>NILORA ACCESS</b></div>
+    <div class="eyebrow">Approval required</div><h1>Request admin access</h1>
+    <p class="sub">You are signed in with <b id="accessEmail"></b>. This Google account is not an administrator yet.</p>
+    <div id="accessMessage" class="status" role="status">You can request access. The platform owner must approve it before you can enter.</div>
+    <button class="btn primary" id="requestAccessBtn" type="button">Request admin access</button>
+    <button class="btn" id="accessSignOutBtn" type="button" style="width:100%;margin-top:10px">Sign out</button>
+  </div>
 </section>
 <div class="shell hidden" id="appView">
   <aside class="side"><a class="brand" href="index.html"><img src="Assets/logo.png" alt=""><span><b>NILORA</b><small>ADMINISTRATION</small></span></a><div class="side-note"><b>Analytics workspace</b><br>Private site activity overview. Visitor IDs are anonymous random identifiers; no IP addresses are stored.</div><div class="side-foot">NILORA · Smart agriculture<br>Authorized access only</div></aside>
   <main>
     <header class="top"><div><div class="eyebrow">Platform overview</div><h1>Analytics dashboard</h1><div class="sub" id="welcome">Live activity from the NILORA website</div></div><div class="top-actions"><select class="select" id="range"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select><button class="btn" id="refreshBtn">Refresh</button><button class="btn" id="logoutBtn">Sign out</button></div></header>
     <div id="appMessage" class="status hidden" role="status"></div>
+    <article class="panel table-panel hidden" id="requestsPanel"><div class="panel-head"><div><h2>Admin access requests</h2><div class="hint">Only the platform owner can approve or reject requests.</div></div><button class="btn" id="requestsRefreshBtn">Refresh</button></div><div id="requestsList" class="list"><div class="empty">Loading requests…</div></div></article>
     <section class="metrics">
       <article class="metric"><div class="metric-head"><span class="hint">Page views</span><span class="metric-icon"><iconify-icon icon="solar:eye-linear"></iconify-icon></span></div><small>Pages opened</small><strong id="views">—</strong></article>
       <article class="metric"><div class="metric-head"><span class="hint">Button clicks</span><span class="metric-icon"><iconify-icon icon="solar:cursor-square-linear"></iconify-icon></span></div><small>Tracked links and buttons</small><strong id="clicks">—</strong></article>
@@ -63,14 +72,40 @@ main{padding:28px clamp(18px,4vw,48px);max-width:1500px;width:100%;margin:auto}.
  async function requireAdmin(user){
    const {data,error}=await db.from("profiles").select("full_name,platform_role").eq("id",user.id).maybeSingle();
    if(error) throw error;
-   if(!data||!["owner","admin"].includes(data.platform_role)) throw new Error("This account is not authorized for the admin dashboard.");
+   if(!data||!["owner","admin"].includes(data.platform_role)) throw Object.assign(new Error("This account needs owner approval."),{code:"NOT_ADMIN"});
    $("welcome").textContent="Signed in as "+(data.full_name||user.email)+" · "+data.platform_role;
-   loginView.classList.add("hidden");appView.classList.remove("hidden");
+   loginView.classList.add("hidden");$("accessView").classList.add("hidden");appView.classList.remove("hidden");
+   if(data.platform_role==="owner"){$("requestsPanel").classList.remove("hidden");await loadAccessRequests();}
+   else $("requestsPanel").classList.add("hidden");
    await loadAnalytics();
+ }
+ async function showAccessRequest(user){
+   loginView.classList.add("hidden");appView.classList.add("hidden");$("accessView").classList.remove("hidden");
+   $("accessEmail").textContent=user.email||"your Google account";
+   const {data,error}=await db.from("admin_access_requests").select("status").eq("user_id",user.id).maybeSingle();
+   if(error){show($("accessMessage"),"Could not check your request: "+error.message,"error");$("requestAccessBtn").classList.add("hidden");return;}
+   if(data?.status==="pending"){show($("accessMessage"),"Your request has been sent and is waiting for the platform owner’s approval.","success");$("requestAccessBtn").classList.add("hidden");}
+   else if(data?.status==="rejected"){show($("accessMessage"),"Your previous request was declined. Contact the platform owner if you think this was a mistake.","error");$("requestAccessBtn").classList.add("hidden");}
+   else if(data?.status==="approved"){show($("accessMessage"),"Your access is approved. Refresh this page to continue.","success");$("requestAccessBtn").classList.add("hidden");}
+   else {$("requestAccessBtn").classList.remove("hidden");show($("accessMessage"),"You can request access. The platform owner must approve it before you can enter.");}
+ }
+ async function loadAccessRequests(){
+   const host=$("requestsList");host.innerHTML='<div class="empty">Loading requests…</div>';
+   const {data,error}=await db.from("admin_access_requests").select("user_id,email,full_name,status,created_at").order("created_at",{ascending:false});
+   if(error){host.innerHTML='<div class="empty">Could not load requests: '+esc(error.message)+'</div>';return;}
+   const rows=(data||[]).filter(x=>x.status==="pending");
+   if(!rows.length){host.innerHTML='<div class="empty">No pending requests.</div>';return;}
+   host.innerHTML=rows.map(x=>'<div class="list-row request-row" style="padding:12px 0;border-bottom:1px solid var(--line);align-items:center"><div style="min-width:0;flex:1"><b>'+esc(x.full_name||x.email)+'</b><div class="hint">'+esc(x.email)+' · '+new Date(x.created_at).toLocaleDateString()+'</div></div><button class="btn primary" data-review="approve" data-user="'+esc(x.user_id)+'">Approve</button><button class="btn" data-review="reject" data-user="'+esc(x.user_id)+'">Reject</button></div>').join("");
+   host.querySelectorAll("[data-review]").forEach(btn=>btn.addEventListener("click",async()=>{
+     btn.disabled=true;
+     const {data,error}=await db.rpc("owner_review_admin_request",{p_user_id:btn.dataset.user,p_decision:btn.dataset.review});
+     if(error){show($("appMessage"),error.message,"error");btn.disabled=false;return;}
+     show($("appMessage"),"Request "+data+".","success");await loadAccessRequests();
+   }));
  }
  async function checkSession(){
    const {data:{session}}=await db.auth.getSession();
-   if(session?.user){try{await requireAdmin(session.user)}catch(e){show($("loginMessage"),e.message,"error")}}
+   if(session?.user){try{await requireAdmin(session.user)}catch(e){if(e.code==="NOT_ADMIN")await showAccessRequest(session.user);else show($("loginMessage"),e.message,"error")}}
  }
  async function loadAnalytics(){
    const days=Number($("range").value||30);$("periodLabel").textContent=days+" days";
@@ -96,14 +131,24 @@ main{padding:28px clamp(18px,4vw,48px);max-width:1500px;width:100%;margin:auto}.
    const max=Math.max(1,...rows.map(x=>Number(x[valueKey]||0)));
    host.innerHTML=rows.map(x=>'<div><div class="list-row"><span title="'+esc(x[labelKey])+'">'+esc(x[labelKey])+'</span><b>'+fmt(x[valueKey])+'</b></div><div class="progress"><i style="width:'+Math.max(2,Number(x[valueKey]||0)/max*100)+'%"></i></div></div>').join("");
  }
- $("loginForm").addEventListener("submit",async e=>{
-   e.preventDefault();$("loginBtn").disabled=true;hide($("loginMessage"));
-   try{const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await requireAdmin(data.user)}
-   catch(err){show($("loginMessage"),err.message||"Sign in failed.","error")}
-   finally{$("loginBtn").disabled=false}
- });
- $("logoutBtn").onclick=async()=>{await db.auth.signOut();appView.classList.add("hidden");loginView.classList.remove("hidden")};
+ $("googleLoginBtn").onclick=async()=>{
+   $("googleLoginBtn").disabled=true;hide($("loginMessage"));
+   const {error}=await db.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:"select_account"}}});
+   if(error){show($("loginMessage"),error.message,"error");$("googleLoginBtn").disabled=false;}
+ };
+ $("requestAccessBtn").onclick=async()=>{
+   $("requestAccessBtn").disabled=true;
+   const {data:{user}}=await db.auth.getUser();
+   if(!user){show($("accessMessage"),"Your session expired. Sign in again.","error");$("requestAccessBtn").disabled=false;return;}
+   const {error}=await db.from("admin_access_requests").insert({user_id:user.id,email:user.email,full_name:user.user_metadata?.full_name||user.user_metadata?.name||null});
+   if(error){show($("accessMessage"),error.message,"error");$("requestAccessBtn").disabled=false;return;}
+   show($("accessMessage"),"Your request has been sent. You will get access after the platform owner approves it.","success");
+   $("requestAccessBtn").classList.add("hidden");
+ };
+ $("logoutBtn").onclick=async()=>{await db.auth.signOut();location.reload()};
+ $("accessSignOutBtn").onclick=async()=>{await db.auth.signOut();location.reload()};
  $("refreshBtn").onclick=loadAnalytics;$("range").onchange=loadAnalytics;
+ $("requestsRefreshBtn").onclick=loadAccessRequests;
  checkSession().catch(e=>show($("loginMessage"),e.message,"error"));
 })();
 </script>
