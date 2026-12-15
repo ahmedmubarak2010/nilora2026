@@ -14,6 +14,7 @@ const links=[
  ['data-resources.html','solar:database-linear','Data Resources'],
  ['agri-marketplace.html','solar:shop-2-linear','Agri Marketplace'],
  ['community.html','solar:users-group-rounded-linear','Community'],
+ ['notifications.html','solar:bell-linear','Notifications'],
 ];
 let sidebar=document.querySelector('aside.sidebar');
 if(!sidebar){sidebar=document.createElement('aside');document.body.prepend(sidebar)}
