@@ -9,8 +9,8 @@ function message(el,text,type=""){el.textContent=text;el.className="message "+ty
 function appMessage(text,type=""){message($("appMessage"),text,type)}
 function showLogin(){ $("loginView").classList.remove("hidden");$("appView").classList.add("hidden");}
 function showApp(){ $("loginView").classList.add("hidden");$("appView").classList.remove("hidden");}
-function pageTitle(key){const labels={overview:"Overview",analytics:"Website Analytics",visitors:"Visitors & Activity",clicks:"Button Interactions",users:"Registered Users",farms:"Farms",activity:"Activity Logs",requests:"Requests",broadcast:"Broadcast",settings:"Settings"};return labels[key]||"Overview"}
-function navigate(key){document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.dataset.page===key));document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.nav===key));$("topTitle").textContent=pageTitle(key);$("sidebar").classList.remove("open");$("mobileOverlay").classList.remove("show");if(key==="visitors")renderVisitors();if(key==="clicks")renderClicks();if(key==="users")loadUsers();if(key==="farms")loadFarms();if(key==="activity")loadActivity();if(key==="settings")loadSettings();if(key==="requests")loadRequests();}
+function pageTitle(key){const labels={overview:"Overview",analytics:"Website Analytics",visitors:"Visitors & Activity",clicks:"Button Interactions",users:"Registered Users",farms:"Farms",activity:"Activity Logs",requests:"Requests",admins:"Admin Management",broadcast:"Broadcast",settings:"Settings"};return labels[key]||"Overview"}
+function navigate(key){document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.dataset.page===key));document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.nav===key));$("topTitle").textContent=pageTitle(key);$("sidebar").classList.remove("open");$("mobileOverlay").classList.remove("show");if(key==="visitors")renderVisitors();if(key==="clicks")renderClicks();if(key==="users")loadUsers();if(key==="farms")loadFarms();if(key==="activity")loadActivity();if(key==="settings")loadSettings();if(key==="requests")loadRequests();if(key==="admins")loadAdmins();}
 function chart(data){if(!data?.length)return '<div class="empty">No analytics data for this period yet.</div>';const max=Math.max(1,...data.flatMap(x=>[+x.views||0,+x.clicks||0]));return data.map(d=>{const v=Math.max(2,(+d.views||0)/max*100),c=Math.max(2,(+d.clicks||0)/max*100);const label=new Date(d.date+"T12:00:00").toLocaleDateString("en",{day:"numeric",month:"short"});return '<div class="bar-col" title="'+esc(label)+': '+fmt(d.views)+' views, '+fmt(d.clicks)+' clicks"><div class="bar-pair"><i class="bar" style="height:'+v+'%"></i><i class="bar click" style="height:'+c+'%"></i></div><span class="bar-label">'+esc(label)+'</span></div>'}).join("")}
 function rowsList(items,labelKey,valueKey){if(!items?.length)return '<div class="empty">No recorded data yet.</div>';const max=Math.max(1,...items.map(x=>+x[valueKey]||0));return items.map(x=>'<div><div class="list-row"><span>'+esc(x[labelKey]||"Unlabeled")+'</span><b>'+fmt(x[valueKey])+'</b></div><div class="progress"><i style="width:'+Math.max(2,(+x[valueKey]||0)/max*100)+'%"></i></div></div>').join("")}
 async function requireOwner(user){if(!user?.email)throw Error("Could not verify the signed-in account.");if(user.email.toLowerCase()!==ownerEmail.toLowerCase()){const fullName=user.user_metadata?.full_name||user.user_metadata?.name||user.user_metadata?.display_name||null;const {error:requestError}=await db.from("admin_access_requests").upsert({user_id:user.id,email:user.email,full_name:fullName,status:"pending"},{onConflict:"user_id",ignoreDuplicates:true});if(requestError)throw Error("Your account is not an owner. We could not submit the access request: "+requestError.message);throw Error("Your admin access request has been submitted. The NILORA owner will review it. You can sign in again after approval.");}const {data,error}=await db.from("profiles").select("id,full_name,platform_role").eq("id",user.id).maybeSingle();if(error)throw error;if(data?.platform_role!=="owner")throw Error("This owner account is missing the Platform Owner role. Please contact NILORA support.");state.user=user;state.profile=data;$("welcome").textContent=(data.full_name||user.email)+" · Platform Owner";showApp();await loadAll()}
@@ -40,6 +40,24 @@ async function loadRequests(){
  else adminHost.innerHTML=ar.data?.length?ar.data.map(r=>'<tr><td>'+esc(r.full_name||"Unnamed user")+'</td><td>'+esc(r.email)+'</td><td><span class="status-pill">'+esc(r.status)+'</span></td><td>'+esc(date(r.created_at))+'</td><td>'+(r.status==="pending"?'<button class="btn primary" data-review="approve" data-user="'+esc(r.user_id)+'">Approve</button> <button class="btn" data-review="reject" data-user="'+esc(r.user_id)+'">Reject</button>':'—')+'</td></tr>').join(""):'<tr><td colspan="5" class="empty">No admin access requests.</td></tr>';
  if(sr.error)supportHost.innerHTML='<tr><td colspan="6" class="empty">'+esc(sr.error.message)+'</td></tr>';
  else supportHost.innerHTML=sr.data?.length?sr.data.map(t=>'<tr><td>'+esc(t.profiles?.full_name||t.user_id.slice(0,8))+'</td><td>'+esc(t.subject)+'</td><td style="max-width:280px;white-space:pre-wrap">'+esc(t.message)+'</td><td>'+esc(t.priority)+'</td><td><select data-ticket-status="'+esc(t.id)+'"><option value="open" '+(t.status==="open"?"selected":"")+'>Open</option><option value="in_progress" '+(t.status==="in_progress"?"selected":"")+'>In progress</option><option value="resolved" '+(t.status==="resolved"?"selected":"")+'>Resolved</option><option value="closed" '+(t.status==="closed"?"selected":"")+'>Closed</option></select></td><td><button class="btn" data-ticket-save="'+esc(t.id)+'">Save</button></td></tr>').join(""):'<tr><td colspan="6" class="empty">No support requests yet.</td></tr>';
+}
+async function loadAdmins(){
+ const host=$("platformAdminRows");
+ host.innerHTML='<tr><td colspan="5" class="empty">Loading administrators…</td></tr>';
+ const {data,error}=await db.from("profiles")
+  .select("id,full_name,platform_role,account_status,created_at")
+  .eq("platform_role","admin")
+  .order("created_at",{ascending:false})
+  .limit(200);
+ if(error){host.innerHTML='<tr><td colspan="5" class="empty">'+esc(error.message)+'</td></tr>';return}
+ host.innerHTML=data?.length?data.map(a=>'<tr><td>'+esc(a.full_name||"Unnamed administrator")+'</td><td><span class="status-pill">Admin</span></td><td>'+esc(a.account_status||"active")+'</td><td>'+esc(date(a.created_at))+'</td><td><button class="btn danger" data-revoke-admin="'+esc(a.id)+'" data-admin-name="'+esc(a.full_name||"this administrator")+'">Revoke access</button></td></tr>').join(""):'<tr><td colspan="5" class="empty">No platform administrators have been added.</td></tr>';
+}
+async function revokeAdminAccess(userId,adminName){
+ if(!confirm("Revoke platform admin access from "+adminName+"? Their account will return to the regular User role. This does not delete their account or data."))return;
+ const {error}=await db.rpc("owner_revoke_admin_access",{p_user_id:userId});
+ if(error){appMessage("Could not revoke admin access: "+error.message,"error");return}
+ appMessage("Admin access revoked. The account is now a regular user.","success");
+ await loadAdmins();
 }
 async function reviewAdminRequest(userId,decision){
  if(!confirm("Are you sure you want to "+decision+" this admin access request?"))return;
@@ -86,6 +104,8 @@ $("visitorSearch").addEventListener("input",renderVisitors);
 $("saveSettings").addEventListener("click",saveSettings);
 $("refreshRequests").addEventListener("click",loadRequests);
 $("adminRequestRows").addEventListener("click",e=>{const b=e.target.closest("[data-review]");if(b)reviewAdminRequest(b.dataset.user,b.dataset.review)});
+$("refreshAdmins").addEventListener("click",loadAdmins);
+$("platformAdminRows").addEventListener("click",e=>{const b=e.target.closest("[data-revoke-admin]");if(b)revokeAdminAccess(b.dataset.revokeAdmin,b.dataset.adminName)});
 $("supportRequestRows").addEventListener("click",e=>{const b=e.target.closest("[data-ticket-save]");if(b)saveSupportStatus(b.dataset.ticketSave)});
 $("broadcastTitle").addEventListener("input",updateBroadcastPreview);$("broadcastBody").addEventListener("input",updateBroadcastPreview);$("sendBroadcast").addEventListener("click",sendBroadcast);
 $("mobileMenuBtn").addEventListener("click",()=>{$("sidebar").classList.add("open");$("mobileOverlay").classList.add("show")});
