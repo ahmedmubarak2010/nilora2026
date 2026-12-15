@@ -84,14 +84,43 @@ document.getElementById('logout-btn').addEventListener('click',async()=>{try{if(
  root.innerHTML='<button class="nilora-bell-button" id="nilora-bell-button" type="button" aria-label="Notifications" aria-expanded="false" title="Notifications"><iconify-icon icon="solar:bell-linear"></iconify-icon><span class="nilora-bell-dot" id="nilora-bell-dot" hidden></span></button><section class="nilora-notification-popover" id="nilora-notification-popover" aria-label="Recent notifications" hidden><header class="nilora-popover-head"><div><b>Notifications</b><span id="nilora-unread-label">You are all caught up</span></div><button type="button" id="nilora-mark-all" class="nilora-mark-all">Mark all read</button></header><div class="nilora-popover-list" id="nilora-popover-list"><div class="nilora-popover-empty">Loading notifications…</div></div><a class="nilora-view-all" href="notifications.html">View all notifications <iconify-icon icon="solar:arrow-right-linear"></iconify-icon></a></section>';
  sidebar.querySelector('.brand')?.appendChild(root);
  const css=document.createElement('style');
- css.textContent='#nilora-notification-root{position:relative;display:flex;align-items:center;flex:none;margin-left:auto;z-index:1201;font-family:Inter,Arial,sans-serif}.nilora-bell-button{position:relative;width:42px;height:42px;display:grid;place-items:center;border:1px solid #e4e3d9;border-radius:12px;background:#fff;color:#2f3d28;box-shadow:0 4px 14px #20251d12;cursor:pointer;transition:transform .18s,background .18s}.nilora-bell-button:hover{background:#f0f3e9;transform:translateY(-1px)}.nilora-bell-button>iconify-icon{font-size:21px}.nilora-bell-dot{position:absolute;top:6px;right:7px;width:10px;height:10px;border:2px solid #fff;border-radius:50%;background:#e5484d;box-shadow:0 0 0 2px #e5484d20}.nilora-bell-dot[hidden]{display:none}.nilora-notification-popover{position:absolute;top:calc(100% + 12px);right:0;width:min(370px,calc(100vw - 24px));max-height:min(520px,calc(100dvh - 86px));display:flex;flex-direction:column;overflow:hidden;border:1px solid #e4e3d9;border-radius:16px;background:#fff;box-shadow:0 18px 55px #17231825}.nilora-notification-popover[hidden]{display:none}.nilora-popover-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 17px;border-bottom:1px solid #ecece5}.nilora-popover-head b{display:block;color:#2f3d28;font:700 14px Montserrat,Inter,sans-serif}.nilora-popover-head span{display:block;margin-top:4px;color:#788071;font-size:10px}.nilora-mark-all{border:0;background:transparent;color:#556d4a;font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap}.nilora-popover-list{overflow:auto;padding:6px 10px;min-height:70px}.nilora-popover-item{display:flex;gap:10px;padding:12px 8px;border-bottom:1px solid #f0f0e9;cursor:pointer}.nilora-popover-item:last-child{border-bottom:0}.nilora-popover-item.unread{background:#f8faf5;border-radius:9px}.nilora-popover-icon{width:31px;height:31px;display:grid;place-items:center;flex:none;border-radius:9px;background:#edf1e7;color:#556d4a}.nilora-popover-icon iconify-icon{font-size:17px}.nilora-popover-copy{min-width:0;flex:1}.nilora-popover-copy b{display:block;color:#2f3d28;font-size:11px;line-height:1.5}.nilora-popover-copy p{margin:4px 0 0;color:#687064;font-size:10px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}.nilora-popover-copy time{display:block;margin-top:6px;color:#92988c;font-size:9px}.nilora-popover-item.unread .nilora-popover-copy b:after{content:"";display:inline-block;width:6px;height:6px;margin-left:6px;border-radius:50%;background:#e5484d;vertical-align:middle}.nilora-popover-empty{padding:28px 12px;text-align:center;color:#788071;font-size:11px}.nilora-view-all{display:flex;align-items:center;justify-content:center;gap:7px;padding:13px;border-top:1px solid #ecece5;color:#556d4a;font-size:10px;font-weight:800;text-decoration:none}.nilora-view-all iconify-icon{font-size:14px}@media(max-width:760px){#nilora-notification-root{margin-left:auto;margin-right:12px}.nilora-bell-button{width:39px;height:39px}.nilora-notification-popover{top:calc(100% + 12px);right:-46px;width:min(370px,calc(100vw - 24px))}}';
+ css.textContent=`#nilora-notification-root{position:relative;display:flex;align-items:center;flex:none;margin-left:auto;z-index:1201;font-family:Inter,Arial,sans-serif}
+.nilora-bell-button{position:relative;width:40px;height:40px;display:grid;place-items:center;border:1px solid #718366;border-radius:11px;background:#405238;color:#e8e1cf;cursor:pointer;transition:background .18s,border-color .18s}
+.nilora-bell-button:hover{background:#556d4a;border-color:#a4ac86}
+.nilora-bell-button>iconify-icon{font-size:21px}
+.nilora-bell-dot{position:absolute;top:5px;right:5px;width:10px;height:10px;border:2px solid #2f3d28;border-radius:50%;background:#e5484d}
+.nilora-bell-dot[hidden]{display:none}
+.nilora-notification-popover{position:fixed;z-index:10050;width:min(370px,calc(100vw - 24px));max-height:min(520px,calc(100dvh - 100px));display:flex;flex-direction:column;overflow:hidden;border:1px solid #d8c9a9;border-radius:14px;background:#f7f5ec;color:#2f3d28;box-shadow:0 18px 55px #17231835;font-family:Inter,Arial,sans-serif}
+.nilora-notification-popover[hidden]{display:none}
+.nilora-popover-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 16px;border-bottom:1px solid #e2ddcc;background:#ede8d9}
+.nilora-popover-head b{display:block;color:#2f3d28;font:700 14px Montserrat,Inter,sans-serif}
+.nilora-popover-head span{display:block;margin-top:4px;color:#68745e;font-size:10px}
+.nilora-mark-all{border:0;background:transparent;color:#556d4a;font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap}
+.nilora-popover-list{overflow:auto;padding:7px 9px;min-height:70px}
+.nilora-popover-item{display:flex;gap:10px;padding:12px 8px;border-bottom:1px solid #e7e3d6;cursor:pointer}
+.nilora-popover-item:last-child{border-bottom:0}
+.nilora-popover-item.unread{background:#e9eee2;border-radius:9px}
+.nilora-popover-icon{width:31px;height:31px;display:grid;place-items:center;flex:none;border-radius:9px;background:#dce5d3;color:#405238}
+.nilora-popover-icon iconify-icon{font-size:17px}
+.nilora-popover-copy{min-width:0;flex:1}
+.nilora-popover-copy b{display:block;color:#2f3d28;font-size:11px;line-height:1.5}
+.nilora-popover-copy p{margin:4px 0 0;color:#596451;font-size:10px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.nilora-popover-copy time{display:block;margin-top:6px;color:#7d8676;font-size:9px}
+.nilora-popover-item.unread .nilora-popover-copy b:after{content:"";display:inline-block;width:6px;height:6px;margin-left:6px;border-radius:50%;background:#e5484d;vertical-align:middle}
+.nilora-popover-empty{padding:28px 12px;text-align:center;color:#68745e;font-size:11px}
+.nilora-view-all{display:flex;align-items:center;justify-content:center;gap:7px;padding:13px;border-top:1px solid #e2ddcc;background:#ede8d9;color:#405238;font-size:10px;font-weight:800;text-decoration:none}
+.nilora-view-all iconify-icon{font-size:14px}`;
  document.head.appendChild(css);
  const $=id=>document.getElementById(id);
  const button=$('nilora-bell-button'),panel=$('nilora-notification-popover'),dot=$('nilora-bell-dot'),list=$('nilora-popover-list'),unreadLabel=$('nilora-unread-label');
  let currentUser=null,rows=[],channel=null,pollId=null;
  const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
  const formatDate=value=>{const date=new Date(value);return Number.isNaN(date.getTime())?'':date.toLocaleString('en',{dateStyle:'medium',timeStyle:'short'})};
- const setOpen=open=>{panel.hidden=!open;button.setAttribute('aria-expanded',String(open));};
+ const positionPanel=()=>{const rect=button.getBoundingClientRect();const width=Math.min(370,window.innerWidth-24);panel.style.position='fixed';panel.style.top=Math.min(rect.bottom+10,window.innerHeight-100)+'px';panel.style.right=Math.max(12,window.innerWidth-rect.right)+'px';panel.style.width=width+'px';panel.style.zIndex='10050';};
+ document.body.appendChild(panel);
+ const setOpen=open=>{panel.hidden=!open;button.setAttribute('aria-expanded',String(open));if(open)positionPanel();};
+ window.addEventListener('resize',()=>{if(!panel.hidden)positionPanel();});
+ window.addEventListener('scroll',()=>{if(!panel.hidden)positionPanel();},true);
  const render=unreadCount=>{
   dot.hidden=unreadCount===0;
   unreadLabel.textContent=unreadCount?unreadCount+' unread notification'+(unreadCount===1?'':'s'):'You are all caught up';
@@ -106,7 +135,7 @@ document.getElementById('logout-btn').addEventListener('click',async()=>{try{if(
    db.from('notifications').select('id',{count:'exact',head:true}).eq('user_id',currentUser.id).is('read_at',null)
   ]);
   const recent=results[0],countResult=results[1];
-  if(recent.error){console.warn('Could not load NILORA notifications:',recent.error.message);return;}
+  if(recent.error){console.warn('Could not load NILORA notifications:',recent.error.message);list.innerHTML='<div class="nilora-popover-empty">Could not load notifications. Please try again.</div>';unreadLabel.textContent='Connection issue';dot.hidden=true;return;}
   rows=recent.data||[];
   render(countResult.error?rows.filter(n=>!n.read_at).length:(countResult.count||0));
  }
@@ -118,7 +147,7 @@ document.getElementById('logout-btn').addEventListener('click',async()=>{try{if(
  }
  button.addEventListener('click',async event=>{event.stopPropagation();const opening=panel.hidden;setOpen(opening);if(opening)await refresh();});
  panel.addEventListener('click',event=>event.stopPropagation());
- document.addEventListener('click',event=>{if(!root.contains(event.target))setOpen(false);});
+ document.addEventListener('click',event=>{if(!root.contains(event.target)&&!panel.contains(event.target))setOpen(false);});
  document.addEventListener('keydown',event=>{if(event.key==='Escape')setOpen(false);});
  list.addEventListener('click',event=>{const item=event.target.closest('[data-notification-id]');if(item)markRead(item.dataset.notificationId);});
  list.addEventListener('keydown',event=>{if((event.key==='Enter'||event.key===' ')&&event.target.matches('[data-notification-id]')){event.preventDefault();markRead(event.target.dataset.notificationId);}});
