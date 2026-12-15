@@ -75,4 +75,79 @@ document.head.appendChild(style);
 document.getElementById('mobile-menu').addEventListener('click',()=>sidebar.classList.toggle('open'));
 document.getElementById('logout-btn').addEventListener('click',async()=>{try{if(window.db?.auth)await db.auth.signOut()}finally{location.replace('signup.html')}});
 (async()=>{try{if(!window.db?.auth)return;const {data:{user},error}=await window.db.auth.getUser();if(error||!user)return;let p=null;try{const result=await window.db.from('profiles').select('full_name,avatar_url,role').eq('id',user.id).maybeSingle();p=result.data||null}catch(_){p=null}const meta=user.user_metadata||{};const name=p?.full_name||meta.full_name||meta.name||user.email?.split('@')[0]||'NILORA Member';const avatar=document.getElementById('account-avatar');const nameEl=document.getElementById('user-name');const roleEl=document.getElementById('user-email');nameEl.textContent=name;nameEl.title=name;roleEl.textContent=p?.role?String(p.role).replace(/[_-]/g,' '):(user.email||'NILORA Member');roleEl.title=user.email||'';const initials=String(name).trim().split(/\s+/).slice(0,2).map(part=>part[0]).join('').toUpperCase()||'N';avatar.textContent=initials;const pic=p?.avatar_url||meta.avatar_url||meta.picture||meta.avatar;if(pic){const img=document.createElement('img');img.src=pic;img.alt=name+' profile photo';img.referrerPolicy='no-referrer';img.onerror=()=>{img.remove();avatar.textContent=initials};avatar.textContent='';avatar.append(img)}}catch(e){console.warn('Sidebar profile unavailable',e)}})();
+
+/* Account notification bell and unread indicator */
+(()=>{
+ if(document.getElementById('nilora-notification-root'))return;
+ const root=document.createElement('div');
+ root.id='nilora-notification-root';
+ root.innerHTML='<button class="nilora-bell-button" id="nilora-bell-button" type="button" aria-label="Notifications" aria-expanded="false" title="Notifications"><iconify-icon icon="solar:bell-linear"></iconify-icon><span class="nilora-bell-dot" id="nilora-bell-dot" hidden></span></button><section class="nilora-notification-popover" id="nilora-notification-popover" aria-label="Recent notifications" hidden><header class="nilora-popover-head"><div><b>Notifications</b><span id="nilora-unread-label">You are all caught up</span></div><button type="button" id="nilora-mark-all" class="nilora-mark-all">Mark all read</button></header><div class="nilora-popover-list" id="nilora-popover-list"><div class="nilora-popover-empty">Loading notifications…</div></div><a class="nilora-view-all" href="notifications.html">View all notifications <iconify-icon icon="solar:arrow-right-linear"></iconify-icon></a></section>';
+ document.body.appendChild(root);
+ const css=document.createElement('style');
+ css.textContent='#nilora-notification-root{position:fixed;top:16px;right:26px;z-index:1200;font-family:Inter,Arial,sans-serif}.nilora-bell-button{position:relative;width:42px;height:42px;display:grid;place-items:center;border:1px solid #e4e3d9;border-radius:12px;background:#fff;color:#2f3d28;box-shadow:0 4px 14px #20251d12;cursor:pointer;transition:transform .18s,background .18s}.nilora-bell-button:hover{background:#f0f3e9;transform:translateY(-1px)}.nilora-bell-button>iconify-icon{font-size:21px}.nilora-bell-dot{position:absolute;top:6px;right:7px;width:10px;height:10px;border:2px solid #fff;border-radius:50%;background:#e5484d;box-shadow:0 0 0 2px #e5484d20}.nilora-bell-dot[hidden]{display:none}.nilora-notification-popover{position:absolute;top:51px;right:0;width:min(370px,calc(100vw - 24px));max-height:min(520px,calc(100dvh - 86px));display:flex;flex-direction:column;overflow:hidden;border:1px solid #e4e3d9;border-radius:16px;background:#fff;box-shadow:0 18px 55px #17231825}.nilora-notification-popover[hidden]{display:none}.nilora-popover-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 17px;border-bottom:1px solid #ecece5}.nilora-popover-head b{display:block;color:#2f3d28;font:700 14px Montserrat,Inter,sans-serif}.nilora-popover-head span{display:block;margin-top:4px;color:#788071;font-size:10px}.nilora-mark-all{border:0;background:transparent;color:#556d4a;font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap}.nilora-popover-list{overflow:auto;padding:6px 10px;min-height:70px}.nilora-popover-item{display:flex;gap:10px;padding:12px 8px;border-bottom:1px solid #f0f0e9;cursor:pointer}.nilora-popover-item:last-child{border-bottom:0}.nilora-popover-item.unread{background:#f8faf5;border-radius:9px}.nilora-popover-icon{width:31px;height:31px;display:grid;place-items:center;flex:none;border-radius:9px;background:#edf1e7;color:#556d4a}.nilora-popover-icon iconify-icon{font-size:17px}.nilora-popover-copy{min-width:0;flex:1}.nilora-popover-copy b{display:block;color:#2f3d28;font-size:11px;line-height:1.5}.nilora-popover-copy p{margin:4px 0 0;color:#687064;font-size:10px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}.nilora-popover-copy time{display:block;margin-top:6px;color:#92988c;font-size:9px}.nilora-popover-item.unread .nilora-popover-copy b:after{content:"";display:inline-block;width:6px;height:6px;margin-left:6px;border-radius:50%;background:#e5484d;vertical-align:middle}.nilora-popover-empty{padding:28px 12px;text-align:center;color:#788071;font-size:11px}.nilora-view-all{display:flex;align-items:center;justify-content:center;gap:7px;padding:13px;border-top:1px solid #ecece5;color:#556d4a;font-size:10px;font-weight:800;text-decoration:none}.nilora-view-all iconify-icon{font-size:14px}@media(max-width:760px){#nilora-notification-root{top:67px;right:13px}.nilora-bell-button{width:39px;height:39px}.nilora-notification-popover{top:47px}}';
+ document.head.appendChild(css);
+ const $=id=>document.getElementById(id);
+ const button=$('nilora-bell-button'),panel=$('nilora-notification-popover'),dot=$('nilora-bell-dot'),list=$('nilora-popover-list'),unreadLabel=$('nilora-unread-label');
+ let currentUser=null,rows=[],channel=null,pollId=null;
+ const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ const formatDate=value=>{const date=new Date(value);return Number.isNaN(date.getTime())?'':date.toLocaleString('en',{dateStyle:'medium',timeStyle:'short'})};
+ const setOpen=open=>{panel.hidden=!open;button.setAttribute('aria-expanded',String(open));};
+ const render=unreadCount=>{
+  dot.hidden=unreadCount===0;
+  unreadLabel.textContent=unreadCount?unreadCount+' unread notification'+(unreadCount===1?'':'s'):'You are all caught up';
+  $('nilora-mark-all').disabled=unreadCount===0;
+  $('nilora-mark-all').style.opacity=unreadCount===0?'.45':'1';
+  list.innerHTML=rows.length?rows.map(n=>'<article class="nilora-popover-item '+(n.read_at?'':'unread')+'" data-notification-id="'+esc(n.id)+'" role="button" tabindex="0"><span class="nilora-popover-icon"><iconify-icon icon="solar:bell-linear"></iconify-icon></span><div class="nilora-popover-copy"><b>'+esc(n.title)+'</b><p>'+esc(n.body)+'</p><time>'+esc(formatDate(n.created_at))+'</time></div></article>').join(''):'<div class="nilora-popover-empty">No notifications yet. New NILORA updates will appear here.</div>';
+ };
+ async function refresh(){
+  if(!currentUser||!window.db)return;
+  const results=await Promise.all([
+   db.from('notifications').select('id,title,body,kind,read_at,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(7),
+   db.from('notifications').select('id',{count:'exact',head:true}).eq('user_id',currentUser.id).is('read_at',null)
+  ]);
+  const recent=results[0],countResult=results[1];
+  if(recent.error){console.warn('Could not load NILORA notifications:',recent.error.message);return;}
+  rows=recent.data||[];
+  render(countResult.error?rows.filter(n=>!n.read_at).length:(countResult.count||0));
+ }
+ async function markRead(id){
+  if(!currentUser||!id)return;
+  const {error}=await db.from('notifications').update({read_at:new Date().toISOString()}).eq('id',id).eq('user_id',currentUser.id);
+  if(error){console.warn('Could not mark notification as read:',error.message);return;}
+  await refresh();
+ }
+ button.addEventListener('click',async event=>{event.stopPropagation();const opening=panel.hidden;setOpen(opening);if(opening)await refresh();});
+ panel.addEventListener('click',event=>event.stopPropagation());
+ document.addEventListener('click',event=>{if(!root.contains(event.target))setOpen(false);});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape')setOpen(false);});
+ list.addEventListener('click',event=>{const item=event.target.closest('[data-notification-id]');if(item)markRead(item.dataset.notificationId);});
+ list.addEventListener('keydown',event=>{if((event.key==='Enter'||event.key===' ')&&event.target.matches('[data-notification-id]')){event.preventDefault();markRead(event.target.dataset.notificationId);}});
+ $('nilora-mark-all').addEventListener('click',async()=>{
+  if(!currentUser)return;
+  const {error}=await db.from('notifications').update({read_at:new Date().toISOString()}).eq('user_id',currentUser.id).is('read_at',null);
+  if(error){console.warn('Could not mark all notifications as read:',error.message);return;}
+  await refresh();
+ });
+ (async()=>{
+  try{
+   if(!window.db?.auth)return;
+   const {data,error}=await db.auth.getUser();
+   if(error||!data?.user)return;
+   currentUser=data.user;
+   await refresh();
+   channel=db.channel('nilora-user-notifications-'+currentUser.id)
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'user_id=eq.'+currentUser.id},payload=>{
+     const incoming=payload.new;
+     if(!incoming||incoming.user_id!==currentUser.id)return;
+     rows=[incoming,...rows.filter(item=>item.id!==incoming.id)].slice(0,7);
+     refresh();
+    })
+    .subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.info('NILORA notifications are using periodic refresh.');});
+   pollId=window.setInterval(refresh,30000);
+   window.addEventListener('focus',refresh);
+  }catch(error){console.warn('NILORA notification bell could not initialize:',error);}
+ })();
+ window.addEventListener('beforeunload',()=>{if(pollId)clearInterval(pollId);if(channel)db.removeChannel(channel);});
+})();
+
 })();
