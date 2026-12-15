@@ -2,8 +2,65 @@
 <html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#2f3d28"><title>Notifications | NILORA</title><link rel="icon" href="Assets/logo.png"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet"><script src="https://code.iconify.design/iconify-icon/3.0.4/iconify-icon.min.js"></script><style>
 :root{--olive:#2f3d28;--green:#556d4a;--cream:#f8f6ef;--ink:#20251d;--muted:#687064;--line:#e4e3d9}*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,Arial,sans-serif}.workspace{min-height:100vh;margin-left:264px;padding:34px;max-width:1250px}.head{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:22px}.eyebrow{font:800 10px Montserrat;letter-spacing:.15em;color:#a67c52}.head h1{font:800 28px Montserrat;color:var(--olive);margin:8px 0}.head p{font-size:12px;color:var(--muted);margin:0}.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:10px 14px;color:var(--olive);font-weight:700;font-size:11px;cursor:pointer}.list{display:grid;gap:12px}.notice{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;gap:14px;align-items:flex-start}.notice.unread{border-left:4px solid var(--green);background:#fbfcf8}.ico{width:36px;height:36px;border-radius:10px;background:#edf1e7;color:var(--green);display:grid;place-items:center;flex:none;font-size:18px}.copy{min-width:0;flex:1}.copy h2{font:700 14px Montserrat;color:var(--olive);margin:2px 0 7px}.copy p{font-size:12px;line-height:1.75;color:var(--muted);white-space:pre-wrap;margin:0}.copy time{display:block;font-size:10px;color:#8a9084;margin-top:10px}.read{border:0;background:transparent;color:var(--green);font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap}.empty{padding:40px;text-align:center;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:14px;font-size:12px}.state{font-size:12px;color:var(--muted);padding:10px 0}@media(max-width:760px){.workspace{margin:58px 0 0;padding:20px 14px}.head{align-items:flex-start;flex-direction:column}.head h1{font-size:23px}.notice{padding:14px;gap:10px}}
 </style></head><body><main class="workspace"><header class="head"><div><div class="eyebrow">YOUR NILORA ACCOUNT</div><h1>Notifications</h1><p>Platform updates and messages for your account.</p></div><button class="btn" id="markAll">Mark all as read</button></header><div id="state" class="state">Loading your notifications…</div><section id="notificationList" class="list"></section></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="assets/js/supabase.js"></script><script src="assets/js/shared-sidebar.js"></script><script>
-(()=>{const $=id=>document.getElementById(id);let rows=[];const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));const date=s=>new Date(s).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"});function render(){const host=$("notificationList");$("state").textContent=rows.length?rows.filter(x=>!x.read_at).length+" unread · "+rows.length+" total":"You're all caught up. No notifications yet.";host.innerHTML=rows.map(n=>'<article class="notice '+(!n.read_at?'unread':'')+'"><div class="ico"><iconify-icon icon="solar:bell-linear"></iconify-icon></div><div class="copy"><h2>'+esc(n.title)+'</h2><p>'+esc(n.body)+'</p><time>'+esc(date(n.created_at))+'</time></div>'+(!n.read_at?'<button class="read" data-read="'+esc(n.id)+'">Mark read</button>':'')+'</article>').join("")||'<div class="empty">No notifications yet. Important NILORA updates will appear here.</div>'}
-async function mark(ids){if(!ids.length)return;const {error}=await db.from("notifications").update({read_at:new Date().toISOString()}).in("id",ids);if(error){$("state").textContent="Could not update notifications: "+error.message;return}rows=rows.map(x=>ids.includes(x.id)?{...x,read_at:new Date().toISOString()}:x);render()}
-async function init(){const {data,error}=await db.auth.getSession();if(error)throw error;if(!data.session){location.replace("signup.html");return}const r=await db.from("notifications").select("id,title,body,kind,read_at,created_at").order("created_at",{ascending:false}).limit(100);if(r.error)throw r.error;rows=r.data||[];render()}
-$("notificationList").addEventListener("click",e=>{const b=e.target.closest("[data-read]");if(b)mark([b.dataset.read])});$("markAll").addEventListener("click",()=>mark(rows.filter(x=>!x.read_at).map(x=>x.id)));init().catch(e=>{$("state").textContent="Could not load notifications: "+e.message})})();
+(()=> {
+ const $=id=>document.getElementById(id);
+ const host=$("notificationList"),state=$("state"),markAll=$("markAll");
+ let rows=[],user=null,channel=null,loading=false;
+ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const date=s=>{const d=new Date(s);return Number.isNaN(d.getTime())?"":d.toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"})};
+ function render(){
+  const unread=rows.filter(x=>!x.read_at).length;
+  state.textContent=rows.length?unread+" unread · "+rows.length+" total":"You're all caught up. No notifications yet.";
+  host.innerHTML=rows.map(n=>'<article class="notice '+(!n.read_at?'unread':'')+'"><div class="ico"><iconify-icon icon="solar:bell-linear"></iconify-icon></div><div class="copy"><h2>'+esc(n.title)+'</h2><p>'+esc(n.body)+'</p><time>'+esc(date(n.created_at))+'</time></div>'+(!n.read_at?'<button class="read" data-read="'+esc(n.id)+'" type="button">Mark read</button>':'')+'</article>').join("")||'<div class="empty">No notifications yet. Important NILORA updates will appear here.</div>';
+  markAll.disabled=unread===0;
+  markAll.style.opacity=unread===0?".5":"1";
+ }
+ async function load(){
+  if(loading||!user)return;
+  loading=true;state.textContent="Loading your notifications…";
+  try{
+   const {data,error}=await db.from("notifications")
+    .select("id,user_id,title,body,kind,read_at,created_at")
+    .eq("user_id",user.id)
+    .order("created_at",{ascending:false})
+    .limit(100);
+   if(error)throw error;
+   rows=data||[];render();
+  }catch(error){
+   console.error("NILORA notifications load failed:",error);
+   state.textContent="Could not load notifications: "+(error.message||"Please try again.");
+   host.innerHTML='<div class="empty">We could not load your notifications. Check your connection and try again.</div>';
+  }finally{loading=false}
+ }
+ async function mark(ids){
+  if(!user||!ids.length)return;
+  const now=new Date().toISOString();
+  const {data,error}=await db.from("notifications").update({read_at:now})
+   .in("id",ids).eq("user_id",user.id).select("id");
+  if(error){state.textContent="Could not update notifications: "+error.message;return}
+  const changed=new Set((data||[]).map(x=>x.id));
+  rows=rows.map(x=>changed.has(x.id)?{...x,read_at:now}:x);
+  render();
+ }
+ async function init(){
+  if(!window.db?.auth){throw new Error("NILORA connection is not ready. Refresh the page.");}
+  const {data,error}=await db.auth.getUser();
+  if(error)throw error;
+  if(!data?.user){location.replace("signup.html");return}
+  user=data.user;
+  await load();
+  channel=db.channel("notifications-page-"+user.id)
+   .on("postgres_changes",{event:"*",schema:"public",table:"notifications",filter:"user_id=eq."+user.id},()=>load())
+   .subscribe();
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+ }
+ host.addEventListener("click",e=>{const b=e.target.closest("[data-read]");if(b)mark([b.dataset.read])});
+ markAll.addEventListener("click",()=>mark(rows.filter(x=>!x.read_at).map(x=>x.id)));
+ init().catch(error=>{
+  console.error("NILORA notifications initialization failed:",error);
+  state.textContent="Could not load notifications: "+(error.message||"Please sign in again.");
+  host.innerHTML='<div class="empty">Your notifications could not be opened. Please refresh the page or sign in again.</div>';
+ });
+ window.addEventListener("beforeunload",()=>{if(channel&&window.db)db.removeChannel(channel)});
+})();
 </script></body></html>
