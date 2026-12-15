@@ -23,7 +23,7 @@
       await client.from("site_analytics_events").insert({
         event_name:eventName,
         page_path:(location.pathname||"/").slice(0,200),
-        element_label:label?String(label).replace(/\\s+/g," ").trim().slice(0,120):null,
+        element_label:label?String(label).replace(/\s+/g," ").trim().slice(0,120):null,
         visitor_id:visitor()
       });
     }catch(err){console.debug("NILORA analytics unavailable",err?.message||err)}
