@@ -90,7 +90,7 @@ document.getElementById('logout-btn').addEventListener('click',async()=>{try{if(
 .nilora-bell-button>iconify-icon{font-size:21px}
 .nilora-bell-dot{position:absolute;top:5px;right:5px;width:10px;height:10px;border:2px solid #2f3d28;border-radius:50%;background:#e5484d}
 .nilora-bell-dot[hidden]{display:none}
-.nilora-notification-popover{position:fixed;z-index:10050;width:min(370px,calc(100vw - 24px));max-height:min(520px,calc(100dvh - 100px));display:flex;flex-direction:column;overflow:hidden;border:1px solid #d8c9a9;border-radius:14px;background:#f7f5ec;color:#2f3d28;box-shadow:0 18px 55px #17231835;font-family:Inter,Arial,sans-serif}
+.nilora-notification-popover[hidden]{display:none!important}\n.nilora-notification-popover{position:fixed;z-index:10050;width:min(370px,calc(100vw - 24px));max-height:min(520px,calc(100dvh - 100px));display:flex;flex-direction:column;overflow:hidden;border:1px solid #d8c9a9;border-radius:14px;background:#f7f5ec;color:#2f3d28;box-shadow:0 18px 55px #17231835;font-family:Inter,Arial,sans-serif}
 .nilora-notification-popover[hidden]{display:none}
 .nilora-popover-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 16px;border-bottom:1px solid #e2ddcc;background:#ede8d9}
 .nilora-popover-head b{display:block;color:#2f3d28;font:700 14px Montserrat,Inter,sans-serif}
@@ -116,7 +116,7 @@ document.getElementById('logout-btn').addEventListener('click',async()=>{try{if(
  let currentUser=null,rows=[],channel=null,pollId=null;
  const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
  const formatDate=value=>{const date=new Date(value);return Number.isNaN(date.getTime())?'':date.toLocaleString('en',{dateStyle:'medium',timeStyle:'short'})};
- const positionPanel=()=>{const rect=button.getBoundingClientRect();const width=Math.min(370,window.innerWidth-24);panel.style.position='fixed';panel.style.top=Math.min(rect.bottom+10,window.innerHeight-100)+'px';panel.style.right=Math.max(12,window.innerWidth-rect.right)+'px';panel.style.width=width+'px';panel.style.zIndex='10050';};
+ const positionPanel=()=>{const rect=button.getBoundingClientRect();const width=Math.min(370,window.innerWidth-24);const left=Math.max(12,Math.min(rect.left,window.innerWidth-width-12));const top=Math.max(12,Math.min(rect.bottom+10,window.innerHeight-Math.min(520,window.innerHeight-100)-12));panel.style.position='fixed';panel.style.top=top+'px';panel.style.left=left+'px';panel.style.right='auto';panel.style.width=width+'px';panel.style.maxHeight='min(520px, calc(100dvh - 100px))';panel.style.zIndex='10050';};
  document.body.appendChild(panel);
  const setOpen=open=>{panel.hidden=!open;button.setAttribute('aria-expanded',String(open));if(open)positionPanel();};
  window.addEventListener('resize',()=>{if(!panel.hidden)positionPanel();});
