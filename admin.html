@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/admin-dashboard.css">
+<script src="https://code.iconify.design/iconify-icon/3.0.4/iconify-icon.min.js"></script>
 </head>
 <body>
 <section id="loginView">
@@ -16,7 +17,7 @@
   <div class="eyebrow" style="margin-top:25px">Restricted workspace</div>
   <h1>Admin sign in</h1>
   <p class="muted">This private dashboard is reserved for the NILORA platform owner. Sign in using the authorized Google account.</p>
-  <div class="field" style="margin-top:18px"><label for="adminUsername">Admin username</label><input id="adminUsername" type="text" value="nilora2026" autocomplete="username" spellcheck="false"></div>  <div class="field"><label for="adminPassword">Password</label><input id="adminPassword" type="password" placeholder="Enter your admin password" autocomplete="current-password"></div>  <button class="btn primary" id="passwordLoginBtn" type="button">Sign in</button>  <div class="hint" style="text-align:center;margin:14px 0 2px">or use your authorized Google account</div>  <button class="btn" id="googleLoginBtn" type="button">Continue with Google</button>
+  <div class="field" style="margin-top:18px"><label for="adminUsername">Admin username</label><input id="adminUsername" type="text" value="nilora2026" autocomplete="username" spellcheck="false"></div>  <div class="field"><label for="adminPassword">Password</label><input id="adminPassword" type="password" placeholder="Enter your admin password" autocomplete="current-password"></div>  <button class="btn primary" id="passwordLoginBtn" type="button"><iconify-icon icon="solar:login-2-linear" aria-hidden="true"></iconify-icon> Sign in</button>  <div class="hint" style="text-align:center;margin:14px 0 2px">or use your authorized Google account</div>  <button class="btn" id="googleLoginBtn" type="button"><iconify-icon icon="logos:google-icon" aria-hidden="true"></iconify-icon> Continue with Google</button>
   <div id="loginMessage" class="message hidden" role="status"></div>
  </div>
 </section>
@@ -24,34 +25,34 @@
  <aside class="sidebar" id="sidebar">
   <div class="sidebar-brand"><img src="Assets/logo.png" alt=""><span><b>NILORA</b><small>PRIVATE ADMIN</small></span></div>
   <nav class="nav" aria-label="Admin navigation">
-   <button class="active" data-nav="overview">◫ <span>Overview</span></button>
-   <button data-nav="analytics">▥ <span>Website Analytics</span></button>
-   <button data-nav="visitors">◉ <span>Visitors & Activity</span></button>
-   <button data-nav="clicks">⌁ <span>Button Interactions</span></button>
-   <button data-nav="users">♙ <span>Registered Users</span></button>
-   <button data-nav="farms">♧ <span>Farms</span></button>
-   <button data-nav="activity">◷ <span>Activity Logs</span></button>
-   <button data-nav="requests">✉ <span>Requests</span></button>
-   <button data-nav="broadcast">📣 <span>Broadcast</span></button>
-   <button data-nav="settings">⚙ <span>Settings</span></button>
+   <button class="active" data-nav="overview"><iconify-icon icon="solar:widget-2-linear" aria-hidden="true"></iconify-icon><span>Overview</span></button>
+   <button data-nav="analytics"><iconify-icon icon="solar:chart-square-linear" aria-hidden="true"></iconify-icon><span>Website Analytics</span></button>
+   <button data-nav="visitors"><iconify-icon icon="solar:users-group-rounded-linear" aria-hidden="true"></iconify-icon><span>Visitors & Activity</span></button>
+   <button data-nav="clicks"><iconify-icon icon="solar:cursor-square-linear" aria-hidden="true"></iconify-icon><span>Button Interactions</span></button>
+   <button data-nav="users"><iconify-icon icon="solar:user-rounded-linear" aria-hidden="true"></iconify-icon><span>Registered Users</span></button>
+   <button data-nav="farms"><iconify-icon icon="solar:leaf-linear" aria-hidden="true"></iconify-icon><span>Farms</span></button>
+   <button data-nav="activity"><iconify-icon icon="solar:history-linear" aria-hidden="true"></iconify-icon><span>Activity Logs</span></button>
+   <button data-nav="requests"><iconify-icon icon="solar:letter-linear" aria-hidden="true"></iconify-icon><span>Requests</span></button>
+   <button data-nav="broadcast"><iconify-icon icon="solar:megaphone-linear" aria-hidden="true"></iconify-icon><span>Broadcast</span></button>
+   <button data-nav="settings"><iconify-icon icon="solar:settings-linear" aria-hidden="true"></iconify-icon><span>Settings</span></button>
   </nav>
   <div class="sidebar-foot">NILORA · Smart & Sustainable Agriculture<br>Owner access only</div>
  </aside>
  <div class="mobile-overlay" id="mobileOverlay"></div>
  <div class="workspace">
   <header class="topbar">
-   <div style="display:flex;align-items:center;gap:11px"><button class="btn mobile-menu" id="mobileMenuBtn" aria-label="Open menu">☰</button><div><h1 id="topTitle">Overview</h1><div class="hint" id="welcome">Private NILORA workspace</div></div></div>
-   <div class="top-actions"><select class="select" id="range" aria-label="Analytics period"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option></select><button class="btn" id="refreshBtn">Refresh</button><button class="btn" id="logoutBtn">Sign out</button></div>
+   <div style="display:flex;align-items:center;gap:11px"><button class="btn mobile-menu" id="mobileMenuBtn" aria-label="Open menu"><iconify-icon icon="solar:hamburger-menu-linear" aria-hidden="true"></iconify-icon></button><div><h1 id="topTitle">Overview</h1><div class="hint" id="welcome">Private NILORA workspace</div></div></div>
+   <div class="top-actions"><select class="select" id="range" aria-label="Analytics period"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option></select><button class="btn" id="refreshBtn"><iconify-icon icon="solar:refresh-linear" aria-hidden="true"></iconify-icon> Refresh</button><button class="btn" id="logoutBtn"><iconify-icon icon="solar:logout-2-linear" aria-hidden="true"></iconify-icon> Sign out</button></div>
   </header>
   <main class="content">
    <div id="appMessage" class="message hidden" role="status"></div>
    <section class="page active" data-page="overview">
     <div class="page-head"><div><div class="eyebrow">Platform overview</div><h2>Welcome back</h2><p>Real website activity and current database totals.</p></div></div>
     <div class="metrics">
-     <article class="metric"><span class="metric-icon">◉</span><small>Page views</small><strong id="views">—</strong></article>
-     <article class="metric"><span class="metric-icon">⌁</span><small>Button clicks</small><strong id="clicks">—</strong></article>
-     <article class="metric"><span class="metric-icon">♙</span><small>Unique visitors</small><strong id="visitors">—</strong></article>
-     <article class="metric"><span class="metric-icon">♧</span><small>Registered profiles</small><strong id="users">—</strong></article>
+     <article class="metric"><span class="metric-icon"><iconify-icon icon="solar:eye-linear" aria-hidden="true"></iconify-icon></span><small>Page views</small><strong id="views">—</strong></article>
+     <article class="metric"><span class="metric-icon"><iconify-icon icon="solar:cursor-square-linear" aria-hidden="true"></iconify-icon></span><small>Button clicks</small><strong id="clicks">—</strong></article>
+     <article class="metric"><span class="metric-icon"><iconify-icon icon="solar:users-group-rounded-linear" aria-hidden="true"></iconify-icon></span><small>Unique visitors</small><strong id="visitors">—</strong></article>
+     <article class="metric"><span class="metric-icon"><iconify-icon icon="solar:leaf-linear" aria-hidden="true"></iconify-icon></span><small>Registered profiles</small><strong id="users">—</strong></article>
     </div>
     <div class="grid-two">
      <article class="panel"><div class="panel-head"><div><h3>Activity over time</h3><span class="hint">Daily page views and clicks</span></div><span class="hint" id="periodLabel">30 days</span></div><div class="bars" id="dailyChart"><div class="empty">Loading analytics…</div></div><div class="legend"><span><i></i>Page views</span><span><i class="sand"></i>Clicks</span></div></article>
@@ -89,7 +90,7 @@
     <article class="panel"><div class="table-wrap"><table class="data-table"><thead><tr><th>Action</th><th>Target type</th><th>Target ID</th><th>Time</th></tr></thead><tbody id="activityRows"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody></table></div><div class="notice">This page shows audit_events only. Website page views and clicks are available in Analytics.</div></article>
    </section>
    <section class="page" data-page="requests">
-    <div class="page-head"><div><div class="eyebrow">Owner inbox</div><h2>Requests</h2><p>Review requests for platform access and messages sent to NILORA support.</p></div><button class="btn" id="refreshRequests">Refresh requests</button></div>
+    <div class="page-head"><div><div class="eyebrow">Owner inbox</div><h2>Requests</h2><p>Review requests for platform access and messages sent to NILORA support.</p></div><button class="btn" id="refreshRequests"><iconify-icon icon="solar:refresh-linear" aria-hidden="true"></iconify-icon> Refresh requests</button></div>
     <article class="panel"><div class="panel-head"><div><h3>Admin access requests</h3><span class="hint">Approve or reject requests to access the admin workspace.</span></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Name</th><th>Email</th><th>Status</th><th>Requested</th><th>Review</th></tr></thead><tbody id="adminRequestRows"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody></table></div></article>
     <article class="panel" style="margin-top:14px"><div class="panel-head"><div><h3>Support requests</h3><span class="hint">Messages submitted by registered users.</span></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>User</th><th>Subject</th><th>Message</th><th>Priority</th><th>Status</th><th>Update</th></tr></thead><tbody id="supportRequestRows"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody></table></div></article>
    </section>
