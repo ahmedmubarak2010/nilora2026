@@ -1,0 +1,53 @@
+drop policy if exists "Admins can read analytics events" on public.site_analytics_events;
+create policy "Owner can read analytics events"
+on public.site_analytics_events for select to authenticated
+using ((select private.is_platform_owner()));
+
+create or replace function public.get_site_analytics(p_days integer default 30)
+returns jsonb
+language plpgsql
+security invoker
+set search_path = ''
+stable
+as $$
+declare
+  result jsonb;
+  v_days integer := greatest(1, least(coalesce(p_days, 30), 90));
+begin
+  if auth.uid() is null or not (select private.is_platform_owner()) then
+    raise exception 'Not authorized' using errcode = '42501';
+  end if;
+
+  select jsonb_build_object(
+    'days', v_days,
+    'page_views', (select count(*) from public.site_analytics_events e where e.event_name='page_view' and e.created_at >= now() - make_interval(days => v_days)),
+    'clicks', (select count(*) from public.site_analytics_events e where e.event_name='click' and e.created_at >= now() - make_interval(days => v_days)),
+    'unique_visitors', (select count(distinct e.visitor_id) from public.site_analytics_events e where e.created_at >= now() - make_interval(days => v_days)),
+    'users', (select count(*) from public.profiles),
+    'farms', (select count(*) from public.farms),
+    'daily', coalesce((
+      select jsonb_agg(jsonb_build_object('date', d.day::date, 'views', coalesce(x.views,0), 'clicks', coalesce(x.clicks,0)) order by d.day)
+      from generate_series(current_date - (v_days - 1), current_date, interval '1 day') d(day)
+      left join (
+        select e.created_at::date as day,
+          count(*) filter (where e.event_name='page_view') as views,
+          count(*) filter (where e.event_name='click') as clicks
+        from public.site_analytics_events e
+        where e.created_at >= now() - make_interval(days => v_days)
+        group by e.created_at::date
+      ) x on x.day = d.day::date
+    ), '[]'::jsonb),
+    'top_pages', coalesce((
+      select jsonb_agg(jsonb_build_object('page', q.page_path, 'views', q.total) order by q.total desc)
+      from (select page_path, count(*) as total from public.site_analytics_events where event_name='page_view' and created_at >= now() - make_interval(days => v_days) group by page_path order by total desc limit 8) q
+    ), '[]'::jsonb),
+    'top_clicks', coalesce((
+      select jsonb_agg(jsonb_build_object('label', q.element_label, 'clicks', q.total) order by q.total desc)
+      from (select coalesce(nullif(element_label,''),'Unlabeled') as element_label, count(*) as total from public.site_analytics_events where event_name='click' and created_at >= now() - make_interval(days => v_days) group by 1 order by total desc limit 10) q
+    ), '[]'::jsonb)
+  ) into result;
+  return result;
+end;
+$$;
+revoke all on function public.get_site_analytics(integer) from public, anon;
+grant execute on function public.get_site_analytics(integer) to authenticated;
