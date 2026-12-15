@@ -33,6 +33,7 @@
    <button data-nav="farms"><iconify-icon icon="solar:leaf-linear" aria-hidden="true"></iconify-icon><span>Farms</span></button>
    <button data-nav="activity"><iconify-icon icon="solar:history-linear" aria-hidden="true"></iconify-icon><span>Activity Logs</span></button>
    <button data-nav="requests"><iconify-icon icon="solar:letter-linear" aria-hidden="true"></iconify-icon><span>Requests</span></button>
+   <button data-nav="admins"><iconify-icon icon="solar:shield-user-linear" aria-hidden="true"></iconify-icon><span>Admin Management</span></button>
    <button data-nav="broadcast"><iconify-icon icon="solar:megaphone-linear" aria-hidden="true"></iconify-icon><span>Broadcast</span></button>
    <button data-nav="settings"><iconify-icon icon="solar:settings-linear" aria-hidden="true"></iconify-icon><span>Settings</span></button>
   </nav>
@@ -93,6 +94,10 @@
     <div class="page-head"><div><div class="eyebrow">Owner inbox</div><h2>Requests</h2><p>Review requests for platform access and messages sent to NILORA support.</p></div><button class="btn" id="refreshRequests"><iconify-icon icon="solar:refresh-linear" aria-hidden="true"></iconify-icon> Refresh requests</button></div>
     <article class="panel"><div class="panel-head"><div><h3>Admin access requests</h3><span class="hint">Approve or reject requests to access the admin workspace.</span></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Name</th><th>Email</th><th>Status</th><th>Requested</th><th>Review</th></tr></thead><tbody id="adminRequestRows"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody></table></div></article>
     <article class="panel" style="margin-top:14px"><div class="panel-head"><div><h3>Support requests</h3><span class="hint">Messages submitted by registered users.</span></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>User</th><th>Subject</th><th>Message</th><th>Priority</th><th>Status</th><th>Update</th></tr></thead><tbody id="supportRequestRows"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody></table></div></article>
+   </section>
+   <section class="page" data-page="admins">
+    <div class="page-head"><div><div class="eyebrow">Owner controls</div><h2>Admin Management</h2><p>Review platform administrators and remove elevated access whenever needed.</p></div><button class="btn" id="refreshAdmins"><iconify-icon icon="solar:refresh-linear" aria-hidden="true"></iconify-icon> Refresh admins</button></div>
+    <article class="panel"><div class="panel-head"><div><h3>Platform administrators</h3><span class="hint">Only the platform owner can revoke admin access. The owner account is protected.</span></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Name</th><th>Platform role</th><th>Account status</th><th>Added</th><th>Access</th></tr></thead><tbody id="platformAdminRows"><tr><td colspan="5" class="empty">Loading administrators…</td></tr></tbody></table></div><div class="notice">Removing access changes the account's platform role back to User. It does not delete the account, profile, or farm data.</div></article>
    </section>
    <section class="page" data-page="broadcast">
     <div class="page-head"><div><div class="eyebrow">Platform communication</div><h2>Broadcast message</h2><p>Send a platform announcement to registered NILORA users.</p></div></div>
