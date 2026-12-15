@@ -31,6 +31,8 @@
    <button data-nav="users">♙ <span>Registered Users</span></button>
    <button data-nav="farms">♧ <span>Farms</span></button>
    <button data-nav="activity">◷ <span>Activity Logs</span></button>
+   <button data-nav="requests">✉ <span>Requests</span></button>
+   <button data-nav="broadcast">📣 <span>Broadcast</span></button>
    <button data-nav="settings">⚙ <span>Settings</span></button>
   </nav>
   <div class="sidebar-foot">NILORA · Smart & Sustainable Agriculture<br>Owner access only</div>
@@ -85,6 +87,23 @@
    <section class="page" data-page="activity">
     <div class="page-head"><div><div class="eyebrow">System history</div><h2>Activity Logs</h2><p>Administrative audit events recorded by NILORA services.</p></div></div>
     <article class="panel"><div class="table-wrap"><table class="data-table"><thead><tr><th>Action</th><th>Target type</th><th>Target ID</th><th>Time</th></tr></thead><tbody id="activityRows"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody></table></div><div class="notice">This page shows audit_events only. Website page views and clicks are available in Analytics.</div></article>
+   </section>
+   <section class="page" data-page="requests">
+    <div class="page-head"><div><div class="eyebrow">Owner inbox</div><h2>Requests</h2><p>Review requests for platform access and messages sent to NILORA support.</p></div><button class="btn" id="refreshRequests">Refresh requests</button></div>
+    <article class="panel"><div class="panel-head"><div><h3>Admin access requests</h3><span class="hint">Approve or reject requests to access the admin workspace.</span></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Name</th><th>Email</th><th>Status</th><th>Requested</th><th>Review</th></tr></thead><tbody id="adminRequestRows"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody></table></div></article>
+    <article class="panel" style="margin-top:14px"><div class="panel-head"><div><h3>Support requests</h3><span class="hint">Messages submitted by registered users.</span></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>User</th><th>Subject</th><th>Message</th><th>Priority</th><th>Status</th><th>Update</th></tr></thead><tbody id="supportRequestRows"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody></table></div></article>
+   </section>
+   <section class="page" data-page="broadcast">
+    <div class="page-head"><div><div class="eyebrow">Platform communication</div><h2>Broadcast message</h2><p>Send a platform announcement to registered NILORA users.</p></div></div>
+    <div class="grid-two">
+     <article class="panel"><div class="settings-form" style="grid-template-columns:1fr"><div class="field"><label for="broadcastTitle">Message title</label><input id="broadcastTitle" maxlength="120" placeholder="Welcome to NILORA"></div><div class="field"><label for="broadcastBody">Message</label><textarea id="broadcastBody" rows="8" maxlength="4000" placeholder="Write your announcement…"></textarea></div></div>
+      <div class="switch-row"><div><p>In-platform notification</p><small>Show this message in every registered user's notification center.</small></div><input class="switch" type="checkbox" id="broadcastInApp" checked></div>
+      <div class="switch-row"><div><p>Email announcement</p><small>Send a separate email to confirmed registered email addresses. Requires email delivery setup.</small></div><input class="switch" type="checkbox" id="broadcastEmail"></div>
+      <button class="btn primary" id="sendBroadcast" style="margin-top:16px">Send announcement</button>
+      <div id="broadcastMessage" class="message hidden" role="status"></div>
+     </article>
+     <article class="panel"><div class="panel-head"><div><h3>Message preview</h3><span class="hint">Preview before sending</span></div></div><div style="border:1px solid var(--line);border-radius:12px;padding:18px;background:#fbfaf6"><div class="eyebrow">NILORA announcement</div><h3 id="broadcastPreviewTitle" style="margin:12px 0 8px">Your message title</h3><p id="broadcastPreviewBody" style="white-space:pre-wrap;color:var(--muted);font-size:12px;line-height:1.8;margin:0">Your message will appear here.</p></div><p class="hint" style="margin-top:14px">Sending creates individual in-app notifications. Email addresses are never exposed to other recipients. Email delivery will report separately if provider settings are missing.</p></article>
+    </div>
    </section>
    <section class="page" data-page="settings">
     <div class="page-head"><div><div class="eyebrow">System configuration</div><h2>Settings</h2><p>Manage your owner profile and dashboard preferences.</p></div><button class="btn primary" id="saveSettings">Save Changes</button></div>
