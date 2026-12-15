@@ -13,8 +13,11 @@ create index if not exists site_analytics_events_name_created_idx on public.site
 alter table public.site_analytics_events enable row level security;
 revoke all on public.site_analytics_events from public, anon, authenticated;
 grant insert on public.site_analytics_events to anon, authenticated;
+grant select on public.site_analytics_events to authenticated;
 grant usage, select on sequence public.site_analytics_events_id_seq to anon, authenticated;
 drop policy if exists "Public can record limited analytics events" on public.site_analytics_events;
+drop policy if exists "Admins can read analytics events" on public.site_analytics_events;
+create policy "Admins can read analytics events" on public.site_analytics_events for select to authenticated using ((select private.is_platform_admin()));
 create policy "Public can record limited analytics events"
 on public.site_analytics_events for insert to anon, authenticated
 with check (
@@ -26,7 +29,7 @@ with check (
 create or replace function public.get_site_analytics(p_days integer default 30)
 returns jsonb
 language plpgsql
-security definer
+security invoker
 set search_path = ''
 stable
 as $$
