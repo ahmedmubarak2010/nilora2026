@@ -145,7 +145,8 @@ document.getElementById('logout-btn').addEventListener('click',async()=>{try{if(
   if(error){console.warn('Could not mark notification as read:',error.message);return;}
   await refresh();
  }
- button.addEventListener('click',async event=>{event.stopPropagation();const opening=panel.hidden;setOpen(opening);if(opening)await refresh();});
+ button.addEventListener('click',async event=>{event.preventDefault();event.stopPropagation();const opening=panel.hidden;setOpen(opening);if(opening)await refresh();});
+ root.addEventListener('click',event=>{event.stopPropagation();if(event.target.closest('a'))event.preventDefault();});
  panel.addEventListener('click',event=>event.stopPropagation());
  document.addEventListener('click',event=>{if(!root.contains(event.target)&&!panel.contains(event.target))setOpen(false);});
  document.addEventListener('keydown',event=>{if(event.key==='Escape')setOpen(false);});
