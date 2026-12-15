@@ -83,7 +83,11 @@ document.getElementById('logout-btn').addEventListener('click',async()=>{try{if(
  const root=document.createElement('div');
  root.id='nilora-notification-root';
  root.innerHTML='<button class="nilora-bell-button" id="nilora-bell-button" type="button" aria-label="Notifications" aria-expanded="false" title="Notifications"><iconify-icon icon="solar:bell-linear"></iconify-icon><span class="nilora-bell-dot" id="nilora-bell-dot" hidden></span></button><section class="nilora-notification-popover" id="nilora-notification-popover" aria-label="Recent notifications" hidden><header class="nilora-popover-head"><div><b>Notifications</b><span id="nilora-unread-label">You are all caught up</span></div><button type="button" id="nilora-mark-all" class="nilora-mark-all">Mark all read</button></header><div class="nilora-popover-list" id="nilora-popover-list"><div class="nilora-popover-empty">Loading notifications…</div></div><a class="nilora-view-all" href="notifications.html">View all notifications <iconify-icon icon="solar:arrow-right-linear"></iconify-icon></a></section>';
- sidebar.querySelector('.brand')?.appendChild(root);
+ sidebar.appendChild(root);
+ root.style.cssText='position:absolute;top:20px;right:15px;margin:0';
+ const mobileBellStyle=document.createElement('style');
+ mobileBellStyle.textContent='@media(max-width:760px){#nilora-notification-root{top:9px!important;right:60px!important}}';
+ document.head.appendChild(mobileBellStyle);
  const css=document.createElement('style');
  css.textContent=`#nilora-notification-root{position:relative;display:flex;align-items:center;flex:none;margin-left:auto;z-index:1201;font-family:Inter,Arial,sans-serif}
 .nilora-bell-button{position:relative;width:40px;height:40px;display:grid;place-items:center;border:1px solid #718366;border-radius:11px;background:#405238;color:#e8e1cf;cursor:pointer;transition:background .18s,border-color .18s}
